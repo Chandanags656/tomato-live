@@ -777,12 +777,22 @@ const ZOMATO_HTML = `<!DOCTYPE html>
     async function askSupport() {
       const question = document.getElementById('supportQuestion').value.trim();
       if (!question) { showBox('supportOut', 'Type a question first.'); return; }
+
+      const trackId = document.getElementById('trackOrderId').value.trim();
+      const uuidMatch = question.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
+      const orderId = trackId || (uuidMatch ? uuidMatch[0] : '');
+
+      if (!orderId) {
+        showBox('supportOut', 'Please paste an Order ID in the Track box or inside your question.');
+        return;
+      }
+
       showBox('supportOut', 'Calling POST /api/support/ask ...');
       try {
         const res = await fetch('/api/support/ask', {
           method: 'POST',
           headers: authHeaders(),
-          body: JSON.stringify({ question, message: question }),
+          body: JSON.stringify({ order_id: orderId, question, message: question }),
         });
         const data = await res.json();
         showBox('supportOut', { status: res.status, response: data });
