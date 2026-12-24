@@ -642,6 +642,7 @@ const ZOMATO_HTML = `<!DOCTYPE html>
 
     function extractToken(obj) {
       if (!obj || typeof obj !== 'object') return '';
+      if (obj.customers && obj.customers[0] && obj.customers[0].token) return obj.customers[0].token;
       return obj.token || obj.accessToken || obj.jwt || obj.customerToken || (obj.customer && obj.customer.token) || (obj.data && extractToken(obj.data)) || '';
     }
 
@@ -669,9 +670,11 @@ const ZOMATO_HTML = `<!DOCTYPE html>
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            name: 'Tomato Customer',
-            role: 'customer',
-            email: 'customer@tomato.live',
+            riders: 1,
+            restaurants: 1,
+            customers: 1,
+            near: { lat: 12.9716, lng: 77.5946 },
+            rider_capacity: 2,
           }),
         });
         const data = await res.json();
@@ -706,7 +709,7 @@ const ZOMATO_HTML = `<!DOCTYPE html>
       try {
         const res = await fetch('/api/orders', {
           method: 'POST',
-          headers: authHeaders(),
+          headers: { ...authHeaders(), 'Idempotency-Key': 'order-' + Date.now() },
           body: JSON.stringify(payload),
         });
         const data = await res.json();
