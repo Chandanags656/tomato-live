@@ -703,7 +703,8 @@ const ZOMATO_HTML = `<!DOCTYPE html>
       const total = cart.reduce((s, c) => s + c.qty * c.price, 0);
       const address = document.getElementById('deliveryAddress').value.trim();
       const payload = {
-        restaurantId: restaurantId || 'rest-1',
+        restaurant_id: restaurantId || undefined,
+        restaurantId: restaurantId || undefined,
         deliveryAddress: address,
         address,
         items: cart.map((c) => ({ id: c.id, name: c.name, quantity: c.qty, qty: c.qty, price: c.price })),
