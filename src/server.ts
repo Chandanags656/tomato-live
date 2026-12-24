@@ -36,6 +36,12 @@ async function bootstrap() {
   const dispatchQueue = createDispatchQueue(bullConnection);
   startDispatchWorker(createRedisClient(), redis, dispatchQueue);
 
+  fastify.get('/', async () => ({
+    status: 'ok',
+    service: 'Tomato Live API',
+    docs: '/docs',
+    health: '/health',
+  }));
   fastify.get('/health', async () => ({ status: 'ok' }));
 
   await fastify.register(evalRoutes, { redis });
