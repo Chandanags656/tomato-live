@@ -515,6 +515,7 @@ const ZOMATO_HTML = `<!DOCTYPE html>
     let cart = [];
     let recentOrders = JSON.parse(localStorage.getItem('tomato_recent_orders') || '[]');
     let jwtToken = localStorage.getItem('tomato_jwt') || '';
+    let restaurantId = localStorage.getItem('tomato_restaurant_id') || '';
 
     function showBox(id, data) {
       const el = document.getElementById(id);
@@ -684,6 +685,10 @@ const ZOMATO_HTML = `<!DOCTYPE html>
           localStorage.setItem('tomato_jwt', jwtToken);
           updateAuthUI();
         }
+        if (data.restaurants && data.restaurants[0] && data.restaurants[0].id) {
+          restaurantId = data.restaurants[0].id;
+          localStorage.setItem('tomato_restaurant_id', restaurantId);
+        }
         showBox('authOut', { status: res.status, response: data });
       } catch (err) {
         showBox('authOut', 'Error: ' + err.message);
@@ -698,7 +703,7 @@ const ZOMATO_HTML = `<!DOCTYPE html>
       const total = cart.reduce((s, c) => s + c.qty * c.price, 0);
       const address = document.getElementById('deliveryAddress').value.trim();
       const payload = {
-        restaurantId: 'rest-1',
+        restaurantId: restaurantId || 'rest-1',
         deliveryAddress: address,
         address,
         items: cart.map((c) => ({ id: c.id, name: c.name, quantity: c.qty, qty: c.qty, price: c.price })),
